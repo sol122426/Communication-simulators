@@ -1,0 +1,8 @@
+{
+  "name": "Communication Simulation",
+  "description": "A modern engineering laboratory simulation suite for communication systems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,743 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+:root {
+  --bg-page: #8B5CC8;
+  --glass-bg: rgba(60, 20, 110, 0.35);
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --glass-shadow: 0 22px 54px rgba(60, 20, 110, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --lime-bg: #8DC63F;
+  --lime-text: #1D2B05;
+  --orange-start: #FFB347;
+  --orange-end: #FF6A00;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  background: #FFFFFF;
+  color: #0F172A;
+  color-scheme: light;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.landing-gradient-bg {
+  background: linear-gradient(135deg, #8B5CC8 0%, #A66FD0 50%, #C084C8 80%, #E39A84 120%);
+  background-attachment: fixed;
+  color: #FFFFFF;
+}
+
+.font-display {
+  font-family: 'Unbounded', system-ui, -apple-system, sans-serif;
+}
+
+.font-title {
+  font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.2;
+}
+
+.font-sans {
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 1;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Primary Hero CTA Button */
+.hero-cta-btn {
+  background-color: #FFFFFF;
+  color: #5B21B6;
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.25;
+  padding: 16px 32px;
+  border-radius: 9999px;
+  box-shadow: 0 8px 24px rgba(60, 20, 110, 0.3);
+  transition: background-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.hero-cta-btn:hover {
+  background-color: #F3E8FF;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(60, 20, 110, 0.38);
+}
+
+.hero-cta-btn:active {
+  transform: translateY(0);
+}
+
+.hero-cta-btn:focus-visible {
+  outline: 3px solid #FDE68A;
+  outline-offset: 3px;
+}
+
+/* Frosted-glass surface system */
+.glass-panel {
+  background: rgba(60, 20, 110, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 22px 54px rgba(60, 20, 110, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.glass-panel-bright {
+  background: rgba(60, 20, 110, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(60, 20, 110, 0.22);
+}
+
+.glass-row {
+  background: rgba(60, 20, 110, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-row:hover {
+  background: rgba(60, 20, 110, 0.48);
+  border-color: rgba(255, 255, 255, 0.56);
+}
+
+.glass-orange-band {
+  background: linear-gradient(135deg, rgba(255, 179, 71, 0.42) 0%, rgba(255, 106, 0, 0.36) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 24px 60px rgba(72, 34, 98, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+/* Crisp light plot stage strictly for SVG/Canvas plot graphics */
+.plot-stage-light {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 1rem;
+  color: #0F172A;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+/* Scroll reveal fade-up */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.36);
+}
+
+body.landing-gradient-bg::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+body.landing-gradient-bg::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+body.landing-gradient-bg::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.56);
+}
+
+/* Embedded simulation workspace inside frosted glass */
+.simulation-lab-surface {
+  color: #FFFFFF;
+}
+
+.simulation-lab-surface .katex {
+  color: inherit;
+  font-size: 1.02em;
+}
+
+.simulation-lab-surface select option {
+  background-color: #3B1D52;
+  color: #FFFFFF;
+}
+
+.task-viewport .min-h-screen {
+  min-height: 100%;
+}
+
+/* Unified clean parameter range sliders inside frosted glass */
+input[type="range"] {
+  --slider-accent: #FFB347;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent !important;
+  height: 18px;
+  cursor: pointer;
+}
+
+input[type="range"]:focus {
+  outline: none;
+}
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45), 0 1px 3px rgba(46, 16, 72, 0.35);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background-color 0.15s ease;
+}
+
+input[type="range"]:hover::-webkit-slider-runnable-track {
+  background: rgba(255, 255, 255, 0.46);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 9999px;
+  background: var(--slider-accent);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(46, 16, 72, 0.35);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+  background: #FF6A00;
+}
+
+input[type="range"]::-moz-range-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background-color 0.15s ease;
+}
+
+input[type="range"]:hover::-moz-range-track {
+  background: rgba(255, 255, 255, 0.46);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--slider-accent);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(46, 16, 72, 0.35);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="range"]:hover::-moz-range-thumb,
+input[type="range"]:active::-moz-range-thumb {
+  transform: scale(1.12);
+  background: #FF6A00;
+}
+
+.plot-stage-light input[type="range"]::-webkit-slider-runnable-track {
+  background: rgba(15, 15, 13, 0.25);
+}
+
+.plot-stage-light input[type="range"]::-moz-range-track {
+  background: rgba(15, 15, 13, 0.25);
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Soft cool off-white workspace surface behind #FFFFFF simulation panels and #E5E7EB borders */
+.sim-workspace {
+  background: #F8F9FC;
+  color: #0F172A;
+}
+
+.sim-workspace .simulation-lab-surface {
+  color: #0F172A;
+}
+
+/* Panels: crisp #FFFFFF cards with subtle #E5E7EB border and soft shadow */
+.sim-workspace .glass-panel,
+.sim-workspace .glass-panel-bright {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 1rem;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  color: #0F172A;
+}
+
+.sim-workspace aside.glass-panel,
+.sim-workspace .glass-orange-band {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 1rem;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  color: #0F172A;
+}
+
+.sim-workspace section.glass-panel {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 1rem;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  color: #0F172A;
+}
+
+/* Keep the parameter rail padding compact without shrinking typography */
+.sim-workspace aside.glass-panel select,
+.sim-workspace aside.glass-panel input[type="number"] {
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+
+/* Subtle inset rows inside white simulation cards */
+.sim-workspace aside.glass-panel .glass-row {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+}
+
+.sim-workspace aside.glass-panel .glass-row:hover {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+.sim-workspace .glass-row {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: #0F172A;
+}
+
+.sim-workspace .glass-row:hover {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+}
+
+.sim-workspace .plot-stage-light {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 0.75rem;
+  color: #0F172A;
+  box-shadow: none;
+}
+
+.sim-workspace .plot-stage-light svg text {
+  text-rendering: geometricPrecision;
+}
+
+/* Crisp high-contrast ink across simulation text (>= 4.5:1 on #F8FAFC and #FFFFFF) */
+.sim-workspace .text-white,
+.sim-workspace .text-white\/95,
+.sim-workspace .text-white\/90,
+.sim-workspace .text-white\/88,
+.sim-workspace .text-white\/85,
+.sim-workspace .text-white\/82 {
+  color: #0F172A;
+  text-shadow: none;
+}
+
+.sim-workspace .text-white\/80,
+.sim-workspace .text-white\/75,
+.sim-workspace .text-white\/70,
+.sim-workspace .text-white\/65,
+.sim-workspace .text-white\/60,
+.sim-workspace .text-white\/55,
+.sim-workspace .text-white\/50,
+.sim-workspace .text-white\/45 {
+  color: #475569;
+  text-shadow: none;
+}
+
+/* Crisp dark typography for headings/subtitles on white simulation pages */
+.sim-workspace .on-gradient-heading {
+  color: #0F172A;
+  text-shadow: none;
+}
+
+.sim-workspace .on-gradient-subtext {
+  color: #475569;
+  text-shadow: none;
+}
+
+.sim-workspace [class*="bg-[#0F0F0D]"],
+.sim-workspace [class*="bg-[#0F172A]"],
+.sim-workspace [class*="bg-[#262825]"],
+.sim-workspace [class*="bg-[#5B21B6]"],
+.sim-workspace [class*="bg-[#7C3AED]"],
+.sim-workspace [class*="bg-[#6D28D9]"],
+.sim-workspace [class*="bg-[#9A4324]"],
+.sim-workspace [class*="bg-[#0369A1]"],
+.sim-workspace [class*="bg-[#047857]"],
+.sim-workspace [class*="bg-[#C2410C]"],
+.sim-workspace [class*="bg-[#2563EB]"],
+.sim-workspace [class*="bg-rose-"],
+.sim-workspace [class*="bg-emerald-6"],
+.sim-workspace [class*="bg-sky-6"],
+.sim-workspace [class*="bg-indigo-6"],
+.sim-workspace [class*="bg-slate-9"] {
+  color: #FFFFFF;
+}
+
+.sim-workspace .text-\[\#FFE082\],
+.sim-workspace .text-\[\#FFE0B2\],
+.sim-workspace .text-\[\#FFB347\],
+.sim-workspace .text-\[\#FDE68A\] {
+  color: #7C3AED;
+  text-shadow: none;
+}
+
+.sim-workspace .text-\[\#7DD3FC\],
+.sim-workspace .text-\[\#BAE6FD\] {
+  color: #0369A1;
+  text-shadow: none;
+}
+
+.sim-workspace .text-\[\#C6F68D\],
+.sim-workspace .text-\[\#E8FFBD\] {
+  color: #047857;
+  text-shadow: none;
+}
+
+.sim-workspace .text-\[\#FFD1DC\],
+.sim-workspace .text-rose-100,
+.sim-workspace .text-rose-200 {
+  color: #B91C1C;
+  text-shadow: none;
+}
+
+.sim-workspace .text-\[\#E9D5FF\] {
+  color: #6D28D9;
+  text-shadow: none;
+}
+
+/* Translate frosted white pill/border utilities to clean light surfaces */
+.sim-workspace [class*="bg-white\/8"],
+.sim-workspace [class*="bg-white\/10"],
+.sim-workspace [class*="bg-white\/12"],
+.sim-workspace [class*="bg-white\/14"],
+.sim-workspace [class*="bg-white\/15"],
+.sim-workspace [class*="bg-white\/16"],
+.sim-workspace [class*="bg-white\/18"],
+.sim-workspace [class*="bg-white\/20"],
+.sim-workspace [class*="bg-white\/22"],
+.sim-workspace [class*="bg-white\/24"],
+.sim-workspace [class*="bg-white\/26"],
+.sim-workspace [class*="bg-white\/28"] {
+  background-color: #FFFFFF;
+  color: #0F172A;
+}
+
+.sim-workspace [class*="border-white\/"] {
+  border-color: #CBD5E1;
+}
+
+.sim-workspace .simulation-lab-surface select option {
+  background-color: #FFFFFF;
+  color: #0F172A;
+}
+
+/* High-contrast accessible focus rings */
+.sim-workspace button:focus-visible,
+.sim-workspace a:focus-visible,
+.sim-workspace select:focus-visible,
+.sim-workspace input:not([type="range"]):focus-visible,
+.sim-workspace textarea:focus-visible,
+.sim-workspace [tabindex]:focus-visible {
+  outline: 2.5px solid #7C3AED;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+
+/* Sliders inside .sim-workspace: track #CBD5E1, thumb #7C3AED (projector visible) */
+.sim-workspace input[type="range"] {
+  --slider-accent: #7C3AED;
+  height: 20px;
+}
+
+.sim-workspace input[type="range"]::-webkit-slider-runnable-track {
+  background: #CBD5E1;
+  height: 6px;
+  border-radius: 9999px;
+}
+
+.sim-workspace input[type="range"]:hover::-webkit-slider-runnable-track {
+  background: #94A3B8;
+}
+
+.sim-workspace input[type="range"]::-webkit-slider-thumb {
+  background: #7C3AED;
+  border: 2px solid #FFFFFF;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+}
+
+.sim-workspace input[type="range"]:hover::-webkit-slider-thumb,
+.sim-workspace input[type="range"]:active::-webkit-slider-thumb {
+  background: #6D28D9;
+}
+
+.sim-workspace input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4.5px #7C3AED;
+}
+
+.sim-workspace input[type="range"]::-moz-range-track {
+  background: #CBD5E1;
+  height: 6px;
+  border-radius: 9999px;
+}
+
+.sim-workspace input[type="range"]:hover::-moz-range-track {
+  background: #94A3B8;
+}
+
+.sim-workspace input[type="range"]::-moz-range-thumb {
+  background: #7C3AED;
+  border: 2px solid #FFFFFF;
+  width: 16px;
+  height: 16px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+}
+
+.sim-workspace input[type="range"]:hover::-moz-range-thumb,
+.sim-workspace input[type="range"]:active::-moz-range-thumb {
+  background: #6D28D9;
+}
+
+.sim-workspace input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4.5px #7C3AED;
+}
+
+/* Keep the 3D DSB modal dark and self-contained when opened */
+.sim-workspace [aria-label="3D DSB-SC Interactive Explanation"] {
+  color: #FFFFFF;
+}
+.sim-workspace [aria-label="3D DSB-SC Interactive Explanation"] .text-white,
+.sim-workspace [aria-label="3D DSB-SC Interactive Explanation"] .text-white\/90,
+.sim-workspace [aria-label="3D DSB-SC Interactive Explanation"] .text-white\/85,
+.sim-workspace [aria-label="3D DSB-SC Interactive Explanation"] .text-white\/80 {
+  color: #FFFFFF;
+}
+.sim-workspace [aria-label="3D DSB-SC Interactive Explanation"] .text-\[\#7DD3FC\] {
+  color: #7DD3FC;
+}
+.sim-workspace [aria-label="3D DSB-SC Interactive Explanation"] .text-\[\#C6F68D\] {
+  color: #C6F68D;
+}
+.sim-workspace [aria-label="3D DSB-SC Interactive Explanation"] .text-\[\#FFE0B2\] {
+  color: #FFE0B2;
+}
+
+/* Responsive SVG/Canvas scaling inside Graph-First ChartBox */
+.chart-svg-fill {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.chart-svg-fill > div {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.chart-svg-fill > svg,
+.chart-svg-fill > div > svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  display: block;
+}
+
+
+
+[data-chart-fullscreen="true"] [data-chart-box="true"] {
+  height: 100% !important;
+  max-height: none !important;
+}
+
+[data-sim-expanded="true"] [data-chart-box="true"] {
+  height: auto !important;
+}
+
+[data-chart-fullscreen="true"] .euler-3d-stage,
+[data-sim-expanded="true"] .euler-3d-stage {
+  height: calc(100vh - 100px) !important;
+  min-height: 460px;
+}
+
+[data-chart-fullscreen="true"] .chart-canvas-fill,
+[data-sim-expanded="true"] .chart-canvas-fill {
+  height: calc(100vh - 100px) !important;
+  min-height: 420px;
+}
+
+[data-chart-fullscreen="true"] .chart-canvas-fill canvas,
+[data-sim-expanded="true"] .chart-canvas-fill canvas {
+  height: 100% !important;
+}
+
+[data-chart-fullscreen="true"] .chart-svg-fill {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-chart-fullscreen="true"] .chart-svg-fill > div {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+[data-chart-fullscreen="true"] .chart-svg-fill svg {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: calc(100vh - 76px) !important;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Colorful brand gradient button matching the landing page & Back button aesthetic */
+.landing-gradient-btn,
+.sim-workspace .landing-gradient-btn {
+  background: linear-gradient(135deg, #7C3AED 0%, #9333EA 55%, #EC4899 100%);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(124, 58, 237, 0.22);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24);
+  transition: filter 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.landing-gradient-btn:hover,
+.sim-workspace .landing-gradient-btn:hover {
+  filter: brightness(1.06);
+  border-color: rgba(124, 58, 237, 0.45);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.34);
+}
+
+.landing-gradient-btn:active,
+.sim-workspace .landing-gradient-btn:active {
+  transform: translateY(0);
+}
+
+/* Independent scrollbars for simulation and parameter panels across all modules */
+.sim-scroll-pane,
+.dsb-scroll-pane {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 58, 237, 0.42) rgba(148, 163, 184, 0.16);
+  scrollbar-gutter: stable;
+  overscroll-behavior-y: contain;
+}
+
+.sim-scroll-pane::-webkit-scrollbar,
+.dsb-scroll-pane::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.sim-scroll-pane::-webkit-scrollbar-track,
+.dsb-scroll-pane::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: 9999px;
+}
+
+.sim-scroll-pane::-webkit-scrollbar-thumb,
+.dsb-scroll-pane::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.42);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.sim-scroll-pane::-webkit-scrollbar-thumb:hover,
+.dsb-scroll-pane::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 58, 237, 0.65);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+

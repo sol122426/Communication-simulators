@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Euler's Formula — Interactive Complex Plane Animation</title>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-card: #ffffff;
+      --bg-panel: #f5f0ea;
+      --bg-hover: #ede4da;
+      --border: #e4dbd2;
+      --border-strong: #d4c8bc;
+      --text-main: #3b2923;
+      --text-muted: #6b5145;
+      --accent: #9a4324;
+      --accent-hover: #7d341a;
+      --accent-soft: #f3e7df;
+      --accent-border: #c88a72;
+      --blue: #0369a1;
+      --coral: #d14334;
+      --neutral-line: #594a44;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+      padding: 18px;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px 20px;
+      padding: 4px 2px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-title {
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+    }
+
+    .formula-banner {
+      font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .c-accent { color: var(--accent); }
+    .c-coral { color: var(--coral); }
+    .c-neutral { color: var(--neutral-line); }
+    .c-blue { color: var(--blue); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fcfbf9;
+      border: 1px solid var(--border);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 460px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-heading {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:focus-visible,
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .slider-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .slider-readout {
+      font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 20px;
+      background: transparent;
+    }
+
+    .angles-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .angles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .angle-btn {
+      padding: 6px 4px;
+      font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      background: #ffffff;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .angle-btn:hover {
+      color: var(--text-main);
+      background: var(--bg-hover);
+    }
+
+    .angle-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .legend-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <h1 class="header-title">Euler's Formula &amp; the Complex Plane</h1>
+      <div class="formula-banner" aria-label="Euler's formula">
+        <span class="c-accent">e<sup>iθ</sup></span>
+        <span> = </span>
+        <span class="c-coral">cos θ</span>
+        <span> + i </span>
+        <span class="c-neutral">sin θ</span>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <section class="canvas-card" aria-label="Euler's Formula Canvas Visualization">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="eulerCanvas" aria-label="Interactive unit circle and synchronized cosine and sine waves"></canvas>
+        </div>
+
+        <div class="metrics-grid" aria-live="polite">
+          <div class="metric-box">
+            <div class="metric-label">Angle (rad)</div>
+            <div class="metric-value" id="valRad">0.785 rad</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Angle (deg)</div>
+            <div class="metric-value c-accent" id="valDeg">45.0°</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">cos θ (Real)</div>
+            <div class="metric-value c-coral" id="valCos">+0.7071</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">sin θ (Imag)</div>
+            <div class="metric-value c-neutral" id="valSin">+0.7071</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Complex z</div>
+            <div class="metric-value" id="valZ">0.707 + 0.707i</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Magnitude |z|</div>
+            <div class="metric-value c-blue" id="valMag">1.000</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="controls-card" aria-label="Interactive Controls">
+        <div class="controls-heading">Simulation Controls</div>
+
+        <div class="action-row">
+          <button type="button" id="playPauseBtn" class="btn-primary">Pause</button>
+          <button type="button" id="resetBtn" class="btn-secondary">Reset</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="angleSlider" class="slider-label">Angle θ (0 to 2π)</label>
+            <span class="slider-readout" id="angleSliderVal">0.000 rad</span>
+          </div>
+          <input id="angleSlider" type="range" min="0" max="6.283185307179586" step="0.005" value="0" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="speedSlider" class="slider-label">Rotation Speed</label>
+            <span class="slider-readout" id="speedSliderVal">1.0×</span>
+          </div>
+          <input id="speedSlider" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+        </div>
+
+        <div class="angles-section">
+          <div class="slider-label">Important Angles</div>
+          <div class="angles-grid" id="quickAngles">
+            <button type="button" class="angle-btn" data-deg="0">0°</button>
+            <button type="button" class="angle-btn" data-deg="30">30°</button>
+            <button type="button" class="angle-btn" data-deg="45">45°</button>
+            <button type="button" class="angle-btn" data-deg="60">60°</button>
+            <button type="button" class="angle-btn" data-deg="90">90°</button>
+            <button type="button" class="angle-btn" data-deg="180">180°</button>
+            <button type="button" class="angle-btn" data-deg="270">270°</button>
+            <button type="button" class="angle-btn" data-deg="360">360°</button>
+          </div>
+        </div>
+
+        <p class="legend-note">
+          Drag directly on the unit circle or adjust the θ slider to inspect how horizontal projection
+          traces cos θ and vertical projection traces sin θ in lockstep.
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TWO_PI = Math.PI * 2;
+      const INITIAL_THETA = 0;
+      const INITIAL_SPEED = 1.0;
+
+      const COLORS = {
+        bgTop: '#FCFBF9',
+        bgBottom: '#F7F3ED',
+        grid: 'rgba(59, 41, 35, 0.055)',
+        gridStrong: 'rgba(59, 41, 35, 0.13)',
+        axis: 'rgba(59, 41, 35, 0.52)',
+        axisText: '#3B2923',
+        mutedText: '#6B5145',
+        circle: 'rgba(3, 105, 161, 0.72)',
+        circleFill: 'rgba(3, 105, 161, 0.045)',
+        angleArc: '#9A4324',
+        angleFill: 'rgba(154, 67, 36, 0.13)',
+        vector: '#9A4324',
+        cosine: '#D14334',
+        cosineGhost: 'rgba(209, 67, 52, 0.16)',
+        cosineDash: 'rgba(209, 67, 52, 0.62)',
+        sine: '#594A44',
+        sineGhost: 'rgba(89, 74, 68, 0.16)',
+        sineDash: 'rgba(89, 74, 68, 0.58)',
+        panelBg: '#F5F0EA',
+        panelBorder: '#E4DBD2',
+      };
+
+      const canvas = document.getElementById('eulerCanvas');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const ctx = canvas.getContext('2d');
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const angleSlider = document.getElementById('angleSlider');
+      const angleSliderVal = document.getElementById('angleSliderVal');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedSliderVal = document.getElementById('speedSliderVal');
+      const quickAngleBtns = Array.from(document.querySelectorAll('.angle-btn'));
+
+      const valRad = document.getElementById('valRad');
+      const valDeg = document.getElementById('valDeg');
+      const valCos = document.getElementById('valCos');
+      const valSin = document.getElementById('valSin');
+      const valZ = document.getElementById('valZ');
+      const valMag = document.getElementById('valMag');
+
+      const state = {
+        theta: INITIAL_THETA,
+        speed: INITIAL_SPEED,
+        playing: true,
+        lastTime: null,
+        draggingCircle: false,
+        geom: { cx: 0, cy: 0, radius: 1, topH: 0 },
+      };
+
+      function cleanZero(v) {
+        return Math.abs(v) < 1e-12 ? 0 : v;
+      }
+
+      function formatSigned(v, decimals) {
+        const c = cleanZero(v);
+        return (c >= 0 ? '+' : '−') + Math.abs(c).toFixed(decimals);
+      }
+
+      function drawArrowhead(fromX, fromY, toX, toY, size, color) {
+        const a = Math.atan2(toY - fromY, toX - fromX);
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(toX, toY);
+        ctx.lineTo(toX - size * Math.cos(a - Math.PI / 6), toY - size * Math.sin(a - Math.PI / 6));
+        ctx.lineTo(toX - size * Math.cos(a + Math.PI / 6), toY - size * Math.sin(a + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSuperscriptLabel(baseText, supText, x, y, fontSize, color) {
+        ctx.save();
+        ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = 'left';
+        ctx.font = '600 ' + fontSize + 'px ui-monospace, SFMono-Regular, monospace';
+        const baseW = ctx.measureText(baseText).width;
+        const supSize = Math.round(fontSize * 0.72);
+
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = COLORS.bgTop;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(baseText, x, y);
+        ctx.fillStyle = color;
+        ctx.fillText(baseText, x, y);
+
+        ctx.font = '600 ' + supSize + 'px ui-monospace, SFMono-Regular, monospace';
+        ctx.strokeText(supText, x + baseW + 1, y - fontSize * 0.42);
+        ctx.fillText(supText, x + baseW + 1, y - fontSize * 0.42);
+        ctx.restore();
+      }
+
+      function updateReadouts() {
+        const deg = (state.theta * 180) / Math.PI;
+        const x = cleanZero(Math.cos(state.theta));
+        const y = cleanZero(Math.sin(state.theta));
+        const mag = Math.hypot(x, y);
+
+        valRad.textContent = state.theta.toFixed(3) + ' rad';
+        valDeg.textContent = deg.toFixed(1) + '°';
+        valCos.textContent = formatSigned(x, 4);
+        valSin.textContent = formatSigned(y, 4);
+        valZ.textContent = x.toFixed(3) + (y >= 0 ? ' + ' : ' − ') + Math.abs(y).toFixed(3) + 'i';
+        valMag.textContent = mag.toFixed(3);
+
+        angleSlider.value = String(state.theta);
+        angleSliderVal.textContent = state.theta.toFixed(3) + ' rad';
+        speedSliderVal.textContent = state.speed.toFixed(1) + '×';
+        playPauseBtn.textContent = state.playing ? 'Pause' : 'Play';
+
+        quickAngleBtns.forEach((btn) => {
+          const targetDeg = parseFloat(btn.dataset.deg);
+          btn.classList.toggle('active', Math.abs(deg - targetDeg) < 0.8);
+        });
+      }
+
+      function render() {
+        const cssW = Math.max(300, Math.floor(canvasWrap.clientWidth));
+        const isNarrow = cssW < 640;
+        const cssH = isNarrow
+          ? Math.max(660, Math.round(cssW * 1.48))
+          : Math.max(500, Math.min(600, Math.round(cssW * 0.62)));
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const targetW = Math.round(cssW * dpr);
+        const targetH = Math.round(cssH * dpr);
+
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          canvas.style.width = cssW + 'px';
+          canvas.style.height = cssH + 'px';
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, cssH);
+        bgGrad.addColorStop(0, COLORS.bgTop);
+        bgGrad.addColorStop(1, COLORS.bgBottom);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        const gridStep = isNarrow ? 28 : 32;
+        ctx.strokeStyle = COLORS.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let gx = gridStep; gx < cssW; gx += gridStep) {
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, cssH);
+        }
+        for (let gy = gridStep; gy < cssH; gy += gridStep) {
+          ctx.moveTo(0, gy);
+          ctx.lineTo(cssW, gy);
+        }
+        ctx.stroke();
+
+        const theta = Math.max(0, Math.min(TWO_PI, state.theta));
+        const cosVal = cleanZero(Math.cos(theta));
+        const sinVal = cleanZero(Math.sin(theta));
+        const deg = (theta * 180) / Math.PI;
+
+        const padX = isNarrow ? 14 : 20;
+        const topH = isNarrow ? Math.round(cssH * 0.39) : Math.round(cssH * 0.53);
+        const cx = cssW * 0.5;
+        const cy = topH * 0.52;
+        const R = isNarrow
+          ? Math.min(cssW * 0.28, topH * 0.35)
+          : Math.min(cssW * 0.18, topH * 0.36);
+
+        state.geom = { cx, cy, radius: R, topH };
+
+        const glow = ctx.createRadialGradient(cx, cy, R * 0.15, cx, cy, R * 1.45);
+        glow.addColorStop(0, 'rgba(3, 105, 161, 0.06)');
+        glow.addColorStop(1, 'rgba(3, 105, 161, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.45, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillStyle = COLORS.mutedText;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('COMPLEX PLANE', padX, 14);
+
+        const axisSpanX = R + (isNarrow ? 38 : 54);
+        const axisSpanY = R + (isNarrow ? 28 : 34);
+
+        ctx.strokeStyle = COLORS.axis;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(cx - axisSpanX, cy);
+        ctx.lineTo(cx + axisSpanX, cy);
+        ctx.moveTo(cx, cy + axisSpanY);
+        ctx.lineTo(cx, cy - axisSpanY);
+        ctx.stroke();
+
+        drawArrowhead(cx, cy, cx + axisSpanX + 2, cy, 6, COLORS.axis);
+        drawArrowhead(cx, cy, cx, cy - axisSpanY - 2, 6, COLORS.axis);
+
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillStyle = COLORS.axisText;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Re', cx + axisSpanX + 8, cy);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Im', cx, cy - axisSpanY - 6);
+
+        const ticks = [-1, -0.5, 0.5, 1];
+        ctx.font = '500 10.5px ui-monospace, monospace';
+        ticks.forEach((t) => {
+          const tx = cx + t * R;
+          const ty = cy - t * R;
+          const isUnit = Math.abs(t) === 1;
+
+          ctx.strokeStyle = isUnit ? 'rgba(59, 41, 35, 0.48)' : 'rgba(59, 41, 35, 0.24)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(tx, cy - (isUnit ? 5 : 3));
+          ctx.lineTo(tx, cy + (isUnit ? 5 : 3));
+          ctx.stroke();
+
+          ctx.fillStyle = isUnit ? COLORS.axisText : COLORS.mutedText;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(isUnit ? (t > 0 ? '+1' : '−1') : (t > 0 ? '0.5' : '−0.5'), tx + (isUnit ? (t > 0 ? 11 : -12) : 0), cy + 7);
+
+          ctx.beginPath();
+          ctx.moveTo(cx - (isUnit ? 5 : 3), ty);
+          ctx.lineTo(cx + (isUnit ? 5 : 3), ty);
+          ctx.stroke();
+
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(isUnit ? (t > 0 ? '+i' : '−i') : (t > 0 ? '0.5i' : '−0.5i'), cx - 8, ty + (isUnit ? (t > 0 ? -10 : 10) : 0));
+        });
+
+        ctx.save();
+        ctx.fillStyle = COLORS.circleFill;
+        ctx.strokeStyle = COLORS.circle;
+        ctx.lineWidth = 1.6;
+        ctx.shadowColor = 'rgba(3, 105, 161, 0.22)';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        const px = cx + cosVal * R;
+        const py = cy - sinVal * R;
+
+        if (theta > 0.015) {
+          const arcR = Math.max(18, R * 0.28);
+          ctx.save();
+          ctx.fillStyle = COLORS.angleFill;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          if (theta >= TWO_PI - 0.002) ctx.arc(cx, cy, arcR, 0, TWO_PI);
+          else ctx.arc(cx, cy, arcR, 0, -theta, true);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = COLORS.angleArc;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          if (theta >= TWO_PI - 0.002) ctx.arc(cx, cy, arcR, 0, TWO_PI);
+          else ctx.arc(cx, cy, arcR, 0, -theta, true);
+          ctx.stroke();
+
+          if (deg > 8) {
+            const mid = theta * 0.5;
+            const lblR = arcR + 13;
+            ctx.font = 'italic 600 13px Georgia, serif';
+            ctx.fillStyle = COLORS.angleArc;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('θ', cx + Math.cos(mid) * lblR, cy - Math.sin(mid) * lblR);
+          }
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = COLORS.cosineDash;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px, cy);
+        ctx.stroke();
+
+        ctx.strokeStyle = COLORS.sineDash;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(cx, py);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = COLORS.cosine;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, cy);
+        ctx.stroke();
+
+        ctx.strokeStyle = COLORS.sine;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx, py);
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.cosine;
+        ctx.beginPath();
+        ctx.arc(px, cy, 3.6, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.fillStyle = COLORS.sine;
+        ctx.beginPath();
+        ctx.arc(cx, py, 3.6, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = COLORS.vector;
+        ctx.lineWidth = 2.6;
+        ctx.shadowColor = 'rgba(154, 67, 36, 0.26)';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px - cosVal * 6, py + sinVal * 6);
+        ctx.stroke();
+        ctx.restore();
+
+        drawArrowhead(cx, cy, px - cosVal * 3, py + sinVal * 3, 7, COLORS.vector);
+
+        let vx = cx + Math.cos(theta) * (R + 22);
+        let vy = cy - Math.sin(theta) * (R + 22);
+        if (cosVal < -0.15) vx -= 46;
+        else if (Math.abs(cosVal) <= 0.15) vx -= 18;
+        if (sinVal < -0.3) vy += 10;
+        else if (sinVal > 0.3) vy -= 4;
+        vx = Math.max(padX + 4, Math.min(cssW - 86, vx));
+        vy = Math.max(24, Math.min(topH - 12, vy));
+        drawSuperscriptLabel('z = e', 'iθ', vx, vy, 12.5, COLORS.vector);
+
+        let cosBox;
+        let sinBox;
+        if (isNarrow) {
+          const remH = cssH - topH - 18;
+          const boxH = Math.floor((remH - 14) / 2);
+          cosBox = { x: padX, y: topH + 10, w: cssW - padX * 2, h: boxH };
+          sinBox = { x: padX, y: topH + 10 + boxH + 14, w: cssW - padX * 2, h: boxH };
+        } else {
+          const gap = 24;
+          const boxW = Math.floor((cssW - padX * 2 - gap) / 2);
+          const boxH = cssH - topH - 22;
+          cosBox = { x: padX, y: topH + 8, w: boxW, h: boxH };
+          sinBox = { x: padX + boxW + gap, y: topH + 8, w: boxW, h: boxH };
+        }
+
+        function drawWavePanel(box, titleText, color, ghostColor, fn, currentValue) {
+          ctx.save();
+          ctx.fillStyle = COLORS.panelBg;
+          ctx.strokeStyle = COLORS.panelBorder;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(box.x, box.y, box.w, box.h, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          const pLeft = box.x + 44;
+          const pRight = box.x + box.w - 18;
+          const pTop = box.y + 32;
+          const pBottom = box.y + box.h - 28;
+          const pW = Math.max(40, pRight - pLeft);
+          const pH = Math.max(40, pBottom - pTop);
+          const getX = (th) => pLeft + (th / TWO_PI) * pW;
+          const getY = (val) => pTop + (1 - (val + 1) / 2) * pH;
+          const zeroY = getY(0);
+
+          ctx.font = '600 12.5px ui-monospace, monospace';
+          ctx.fillStyle = color;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(titleText, box.x + 14, box.y + 9);
+
+          ctx.font = '600 11.5px ui-monospace, monospace';
+          ctx.fillStyle = COLORS.axisText;
+          ctx.textAlign = 'right';
+          ctx.fillText(formatSigned(currentValue, 3), box.x + box.w - 14, box.y + 10);
+
+          const yTicks = [1, 0.5, 0, -0.5, -1];
+          ctx.font = '500 10px ui-monospace, monospace';
+          yTicks.forEach((yv) => {
+            const yp = getY(yv);
+            ctx.strokeStyle = yv === 0 ? COLORS.axis : COLORS.gridStrong;
+            ctx.lineWidth = yv === 0 ? 1.15 : 0.85;
+            ctx.setLineDash(yv === 0 ? [] : [3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(pLeft, yp);
+            ctx.lineTo(pRight, yp);
+            ctx.stroke();
+
+            if (yv === 1 || yv === 0 || yv === -1) {
+              ctx.fillStyle = COLORS.mutedText;
+              ctx.textAlign = 'right';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(yv > 0 ? '+1' : yv < 0 ? '−1' : '0', pLeft - 7, yp);
+            }
+          });
+
+          const xTicks = [
+            { rad: 0, label: '0' },
+            { rad: Math.PI * 0.5, label: 'π/2' },
+            { rad: Math.PI, label: 'π' },
+            { rad: Math.PI * 1.5, label: '3π/2' },
+            { rad: TWO_PI, label: '2π' },
+          ];
+          xTicks.forEach((xt) => {
+            const xp = getX(xt.rad);
+            ctx.strokeStyle = xt.rad === 0 ? COLORS.axis : COLORS.gridStrong;
+            ctx.lineWidth = xt.rad === 0 ? 1.15 : 0.85;
+            ctx.setLineDash(xt.rad === 0 ? [] : [3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(xp, pTop);
+            ctx.lineTo(xp, pBottom);
+            ctx.stroke();
+
+            ctx.fillStyle = COLORS.mutedText;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(xt.label, xp, pBottom + 6);
+          });
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = ghostColor;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let i = 0; i <= 180; i++) {
+            const th = (i / 180) * TWO_PI;
+            const gx = getX(th);
+            const gy = getY(fn(th));
+            if (i === 0) ctx.moveTo(gx, gy);
+            else ctx.lineTo(gx, gy);
+          }
+          ctx.stroke();
+
+          const markerX = getX(theta);
+          const markerY = getY(currentValue);
+
+          if (theta > 0.001) {
+            const steps = Math.max(2, Math.ceil((theta / TWO_PI) * 180));
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.6;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 4;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+              const th = (i / steps) * theta;
+              const tx = getX(th);
+              const ty = getY(fn(th));
+              if (i === 0) ctx.moveTo(tx, ty);
+              else ctx.lineTo(tx, ty);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.strokeStyle = 'rgba(154, 67, 36, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(markerX, pTop);
+          ctx.lineTo(markerX, pBottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.5;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(markerX, zeroY);
+          ctx.lineTo(markerX, markerY);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(markerX, markerY, 5.2, 0, TWO_PI);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(markerX, markerY, 2.2, 0, TWO_PI);
+          ctx.fill();
+
+          ctx.font = 'italic 500 11px Georgia, serif';
+          ctx.fillStyle = COLORS.mutedText;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('θ', box.x + box.w - 6, pBottom + 18);
+
+          ctx.restore();
+          return { markerX, markerY };
+        }
+
+        const cosMarker = drawWavePanel(cosBox, 'Re(z) = cos θ', COLORS.cosine, COLORS.cosineGhost, Math.cos, cosVal);
+        const sinMarker = drawWavePanel(sinBox, 'Im(z) = sin θ', COLORS.sine, COLORS.sineGhost, Math.sin, sinVal);
+
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.35;
+        ctx.strokeStyle = COLORS.cosineDash;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(cosMarker.markerX, cosMarker.markerY);
+        ctx.stroke();
+
+        ctx.strokeStyle = COLORS.sineDash;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(sinMarker.markerX, sinMarker.markerY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        const ptGlow = ctx.createRadialGradient(px, py, 2, px, py, 16);
+        ptGlow.addColorStop(0, 'rgba(154, 67, 36, 0.42)');
+        ptGlow.addColorStop(0.5, 'rgba(154, 67, 36, 0.14)');
+        ptGlow.addColorStop(1, 'rgba(154, 67, 36, 0)');
+        ctx.fillStyle = ptGlow;
+        ctx.beginPath();
+        ctx.arc(px, py, 16, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.fillStyle = COLORS.vector;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(px, py, 5.5, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.axisText;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+        updateReadouts();
+      }
+
+      function tick(now) {
+        if (state.playing) {
+          if (state.lastTime === null) state.lastTime = now;
+          const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+          state.lastTime = now;
+          state.theta = (state.theta + 0.65 * state.speed * dt) % TWO_PI;
+        } else {
+          state.lastTime = null;
+        }
+        render();
+        requestAnimationFrame(tick);
+      }
+
+      function setThetaFromPointer(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const dx = x - state.geom.cx;
+        const dy = -(y - state.geom.cy);
+        let a = Math.atan2(dy, dx);
+        if (a < 0) a += TWO_PI;
+        state.theta = a;
+        state.playing = false;
+        state.lastTime = null;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        if (e.clientY - rect.top > state.geom.topH + 16) return;
+        state.draggingCircle = true;
+        canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+        setThetaFromPointer(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state.draggingCircle) setThetaFromPointer(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        if (!state.draggingCircle) return;
+        state.draggingCircle = false;
+        canvas.releasePointerCapture && canvas.releasePointerCapture(e.pointerId);
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        state.playing = !state.playing;
+        state.lastTime = null;
+      });
+
+      resetBtn.addEventListener('click', () => {
+        state.theta = INITIAL_THETA;
+        state.speed = INITIAL_SPEED;
+        state.playing = true;
+        state.lastTime = null;
+        speedSlider.value = String(INITIAL_SPEED);
+      });
+
+      angleSlider.addEventListener('input', (e) => {
+        state.playing = false;
+        state.lastTime = null;
+        state.theta = parseFloat(e.target.value);
+      });
+
+      speedSlider.addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+      });
+
+      quickAngleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const deg = parseFloat(btn.dataset.deg);
+          state.playing = false;
+          state.lastTime = null;
+          state.theta = (deg * Math.PI) / 180;
+        });
+      });
+
+      window.addEventListener('resize', render);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

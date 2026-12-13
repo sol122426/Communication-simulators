@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signals &amp; Systems Lab</title>
+<style>
+:root{--bg:#F6F8FB;--panel:#FFFFFF;--ink:#0F1B2D;--mut:#55657A;--line:#D3DCE8;--grid:#E8EDF4;--a:#0E8F8A;--b:#C77F00;--c:#1E5BA8;--w:#C8102E;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1220;--panel:#121C2E;--ink:#E8EEF7;--mut:#9AABC0;--line:#273650;--grid:#1B2840;--a:#2CC5BE;--b:#F2B33D;--c:#6BA3F0;--w:#FF6B7F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1220;--panel:#121C2E;--ink:#E8EEF7;--mut:#9AABC0;--line:#273650;--grid:#1B2840;--a:#2CC5BE;--b:#F2B33D;--c:#6BA3F0;--w:#FF6B7F;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;margin:0;font-weight:700}
+header{max-width:1200px;margin:0 auto;padding:22px 20px 0}
+h1{font-size:30px;letter-spacing:-.01em}
+.sub,.mut{color:var(--mut);margin:4px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+nav button{font:inherit;font-size:15px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;max-width:1200px;margin:0 auto;padding:16px 20px 36px;align-items:start}
+@media (max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.side{display:grid;gap:16px}
+h2{font-size:22px}h3{font-size:17px;margin-bottom:10px}
+canvas{display:block;width:100%;height:460px;margin-top:12px}
+@media (max-width:560px){canvas{height:400px}}
+.row{margin-bottom:14px}
+.lab-t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.lab-t output{font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--a)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.chips button,#rst{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--a);border-color:var(--a);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button:hover,#rst:hover,nav button:hover{border-color:var(--a)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+#note{margin:0;font-size:15px}
+#exp{font-size:14px;margin-top:12px;min-height:1.5em}
+details summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;font-size:15px}
+.ink{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Signals &amp; Systems Lab</h1>
+  <p class="sub">Four hands-on experiments. Move a slider, watch the plot, then read what changed.</p>
+  <nav id="tabs" role="tablist" aria-label="Experiments"></nav>
+</header>
+<main class="lab">
+  <section class="card">
+    <h2 id="h2"></h2>
+    <p id="goal" class="mut"></p>
+    <canvas id="cv" role="img" aria-label="Interactive plot for the selected experiment"></canvas>
+  </section>
+  <aside class="side">
+    <div class="card"><h3>Controls</h3><div id="ctl"></div><button id="rst" type="button">Reset</button></div>
+    <div class="card"><h3>What is happening</h3><p id="note"></p></div>
+    <div class="card"><h3>Try an experiment</h3><div id="exps" class="chips"></div><p id="exp" class="mut"></p></div>
+    <details class="card"><summary>Check yourself</summary><p id="q"></p><details><summary>Show answer</summary><p id="ans"></p></details></details>
+  </aside>
+</main>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),ctx=cv.getContext('2d'),TAU=2*Math.PI,PI=Math.PI;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=n=>+(+n).toFixed(2);
+let W=0,H=0,cur='fourier';
+function L(a,b,c,d){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+function lay(){const top=46,av=H-top-26-34,h1=Math.round(av*.56);return[top,h1,top+h1+34,av-h1,W-60]}
+function panel(x,y,w,h,title,x0,x1,y0,y1,lab){
+  const X=v=>x+(v-x0)/(x1-x0)*w,Y=v=>y+h-(v-y0)/(y1-y0)*h;
+  ctx.lineWidth=1;ctx.setLineDash([]);ctx.strokeStyle=css('--grid');
+  for(let i=0;i<=4;i++){L(x,y+h*i/4,x+w,y+h*i/4);L(x+w*i/4,y,x+w*i/4,y+h)}
+  if(y0<0&&y1>0){ctx.strokeStyle=css('--line');L(x,Y(0),x+w,Y(0))}
+  ctx.strokeStyle=css('--line');ctx.strokeRect(x,y,w,h);
+  ctx.fillStyle=css('--mut');ctx.font='12px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(title,x,y-8);
+  ctx.textAlign='center';for(let i=0;i<=4;i++)ctx.fillText(lab?lab[i]:fmt(x0+(x1-x0)*i/4),x+w*i/4,y+h+16);
+  ctx.textAlign='right';ctx.fillText(fmt(y1),x-6,y+10);ctx.fillText(fmt(y0),x-6,y+h);
+  return{X,Y,x,y,w,h};
+}
+function clip(P,f){ctx.save();ctx.beginPath();ctx.rect(P.x,P.y,P.w,P.h);ctx.clip();f();ctx.restore()}
+function curve(P,fn,a,b,col,lw,dash,n){n=n||600;clip(P,()=>{ctx.strokeStyle=css(col);ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();
+  for(let i=0;i<=n;i++){const t=a+(b-a)*i/n,px=P.X(t),py=P.Y(fn(t));i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()})}
+function area(P,fn,a,b,col,al,n){n=n||600;clip(P,()=>{ctx.fillStyle=css(col);ctx.globalAlpha=al;ctx.beginPath();ctx.moveTo(P.X(a),P.Y(0));
+  for(let i=0;i<=n;i++){const t=a+(b-a)*i/n;ctx.lineTo(P.X(t),P.Y(fn(t)))}ctx.lineTo(P.X(b),P.Y(0));ctx.closePath();ctx.fill()})}
+function stem(P,x,y,col,lw,dot){ctx.strokeStyle=css(col);ctx.fillStyle=css(col);ctx.lineWidth=lw;ctx.setLineDash([]);L(P.X(x),P.Y(0),P.X(x),P.Y(y));
+  if(dot){ctx.beginPath();ctx.arc(P.X(x),P.Y(y),3.5,0,TAU);ctx.fill()}}
+function legend(items){ctx.font='12px system-ui,sans-serif';ctx.textAlign='left';let cx=46;
+  items.forEach(([c,t])=>{ctx.fillStyle=css(c);ctx.fillRect(cx,12,14,4);ctx.fillStyle=css('--mut');ctx.fillText(t,cx+20,18);cx+=ctx.measureText(t).width+44})}
+
+/* Fourier series data */
+const FS=[
+ {c:k=>k%2?4/(PI*k):0,f:t=>Math.sign(Math.sin(t))},
+ {c:k=>2/(PI*k)*(k%2?1:-1),f:t=>{t=((t+PI)%TAU+TAU)%TAU-PI;return t/PI}},
+ {c:k=>k%2?8/(PI*PI*k*k)*(((k-1)/2)%2?-1:1):0,f:t=>2/PI*Math.asin(Math.sin(t))}];
+const fsum=(s,N,t)=>{let r=0;for(let k=1;k<=N;k++)r+=s.c(k)*Math.sin(k*t);return r};
+
+const M={
+fourier:{name:'Fourier Series',goal:'Any periodic signal is a sum of sine waves. Add harmonics and watch the sum approach the ideal waveform.',
+ ctl:[{id:'N',l:'Harmonics used',min:1,max:25,step:1},{id:'shape',l:'Waveform',opts:['Square','Sawtooth','Triangle']}],v:{N:3,shape:0},
+ draw(V){const s=FS[V.shape],[y1,h1,y2,h2,w]=lay();
+  const P=panel(46,y1,w,h1,'Signal over one period',-PI,PI,-1.4,1.4,['−π','−π/2','0','π/2','π']);
+  curve(P,s.f,-PI,PI,'--mut',1.6,[5,4],800);curve(P,t=>fsum(s,V.N,t),-PI,PI,'--a',2.6,null,800);
+  const Q=panel(46,y2,w,h2,'Amplitude of each harmonic k',0,26,0,1.4,['0','6','13','19','26']);
+  for(let k=1;k<=25;k++)stem(Q,k,Math.abs(s.c(k)),k<=V.N?'--b':'--line',3);
+  legend([['--mut','ideal'],['--a','sum of '+V.N+' harmonic'+(V.N>1?'s':'')],['--b','harmonics used']])},
+ n(V){const s=FS[V.shape];let mx=0,e=0;for(let i=0;i<=400;i++){const t=-PI+TAU*i/400,S=fsum(s,V.N,t);mx=Math.max(mx,Math.abs(S));e+=(S-s.f(t))**2}
+  const rms=Math.sqrt(e/401);
+  return `Using <b>${V.N}</b> harmonic${V.N>1?'s':''}. Average error (RMS): <b>${rms.toFixed(3)}</b>. `+(V.shape==0?`Peak of the sum: <b>${mx.toFixed(3)}</b>. The ideal peak is 1. The overshoot of about 9% at each jump (Gibbs phenomenon) does not shrink as N grows; it only gets narrower.`:V.shape==1?`Every harmonic is present with amplitude proportional to 1/k, so convergence is slow near the jump.`:`Amplitudes fall as 1/k², so a few harmonics already look almost exact. Smooth signals need fewer harmonics.`)},
+ ex:[{t:'One harmonic',s:{N:1,shape:0},d:'A square wave starts as a single sine at the fundamental frequency.'},
+  {t:'Add detail',s:{N:7,shape:0},d:'Each extra odd harmonic sharpens the corners and flattens the top.'},
+  {t:'See Gibbs',s:{N:25,shape:0},d:'Even with 25 harmonics a spike remains at every jump.'},
+  {t:'Smooth wave',s:{N:3,shape:2},d:'A triangle wave is already close with only 3 harmonics.'}],
+ q:['Why does a square wave contain only odd harmonics?','Its half-wave symmetry cancels every even harmonic, so only k = 1, 3, 5, … survive.']},
+
+sampling:{name:'Sampling & Aliasing',goal:'Sampling too slowly makes a fast signal masquerade as a slow one. Find the Nyquist limit yourself.',
+ ctl:[{id:'f',l:'Signal frequency',min:.5,max:25,step:.5,u:' Hz'},{id:'fs',l:'Sampling rate',min:4,max:40,step:1,u:' Hz'}],v:{f:5,fs:20},
+ draw(V){const f=V.f,fs=V.fs,fa=Math.abs(f-Math.round(f/fs)*fs),[y1,h1,y2,h2,w]=lay();
+  const P=panel(46,y1,w,h1,'Time (s)',0,1,-1.3,1.3);
+  curve(P,t=>Math.cos(TAU*f*t),0,1,'--c',2,null,1500);
+  if(f>=fs/2)curve(P,t=>Math.cos(TAU*fa*t),0,1,'--w',2,[6,4],1500);
+  for(let n=0;n<=fs;n++)stem(P,n/fs,Math.cos(TAU*f*n/fs),'--b',1.5,true);
+  const Q=panel(46,y2,w,h2,'Frequency (Hz)',0,40,0,1.2,['0','10','20','30','40']);
+  ctx.save();ctx.fillStyle=css('--a');ctx.globalAlpha=.14;ctx.fillRect(Q.X(0),Q.y,Q.X(fs/2)-Q.X(0),Q.h);ctx.restore();
+  ctx.fillStyle=css('--a');ctx.font='12px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('below Nyquist (fs/2 = '+fmt(fs/2)+' Hz)',Q.X(0)+6,Q.y+16);
+  stem(Q,f,1,'--c',3,true);if(f>=fs/2)stem(Q,fa,.75,'--w',3,true);
+  legend([['--c','true signal'],['--b','samples'],['--w','what the samples show']])},
+ n(V){const f=V.f,fs=V.fs,fa=Math.abs(f-Math.round(f/fs)*fs);
+  return f<fs/2?`fs = ${fs} Hz is more than twice ${f} Hz, so the samples capture the signal. <b>No aliasing.</b>`:`fs/2 = ${fmt(fs/2)} Hz is not above ${f} Hz. The samples now look like a <b style="color:var(--w)">${fmt(fa)} Hz</b> wave: <b>aliasing</b>. Raise fs above ${2*f} Hz to fix it.`},
+ ex:[{t:'Safe sampling',s:{f:5,fs:20},d:'fs = 20 Hz is four times the signal frequency, so the dots follow the wave.'},
+  {t:'Just past Nyquist',s:{f:11,fs:20},d:'An 11 Hz signal sampled at 20 Hz looks exactly like a 9 Hz one.'},
+  {t:'Wagon wheel',s:{f:19,fs:20},d:'Almost equal to fs: the samples trace a slow 1 Hz wave, like a wheel that seems to turn backwards.'},
+  {t:'Exactly Nyquist',s:{f:10,fs:20},d:'Two samples per cycle is the limit. It works only if the samples land on the peaks.'}],
+ q:['A 25 Hz tone is sampled at 40 Hz. At what frequency does it appear?','15 Hz, from |25 − 40|. Try it with the sliders.']},
+
+convolution:{name:'Convolution',goal:'The output is the overlap area between the input and a flipped, sliding copy of the system response h.',
+ ctl:[{id:'t',l:'Time shift t',min:-1,max:6,step:.05,u:' s'},{id:'w',l:'Input width',min:.5,max:2.5,step:.1,u:' s'},{id:'h',l:'System response h',opts:['Exponential','Rectangle','Triangle']}],v:{t:1.5,w:1,h:0},
+ draw(V){const hs=[u=>u>=0?Math.exp(-u):0,u=>u>=0&&u<=1?1:0,u=>u>=0&&u<=1?1-Math.abs(2*u-1):0][V.h],xw=V.w,xf=a=>a>=0&&a<=xw?1:0,t0=V.t,[y1,h1,y2,h2,w]=lay();
+  const y=t=>{let s=0;for(let a=0;a<=xw;a+=.01)s+=hs(t-a)*.01;return s};
+  const P=panel(46,y1,w,h1,'τ axis: input x(τ) and the flipped, shifted response h(t − τ)',-2,7,-.1,1.3);
+  area(P,a=>Math.min(xf(a),hs(t0-a)),-2,7,'--a',.4,900);
+  curve(P,xf,-2,7,'--c',2.2,null,900);curve(P,a=>hs(t0-a),-2,7,'--b',2.2,null,900);
+  let ym=.1;for(let i=0;i<=70;i++)ym=Math.max(ym,y(-1+7*i/70));
+  const Q=panel(46,y2,w,h2,'Output y(t) = area of the overlap',-1,6,0,ym*1.15);
+  curve(Q,y,-1,6,'--line',2,null,140);curve(Q,y,-1,t0,'--a',2.6,null,140);
+  ctx.fillStyle=css('--a');ctx.beginPath();ctx.arc(Q.X(t0),Q.Y(y(t0)),5,0,TAU);ctx.fill();
+  legend([['--c','input x(τ)'],['--b','h(t − τ)'],['--a','overlap area']])},
+ n(V){const hs=[u=>u>=0?Math.exp(-u):0,u=>u>=0&&u<=1?1:0,u=>u>=0&&u<=1?1-Math.abs(2*u-1):0][V.h];let s=0;for(let a=0;a<=V.w;a+=.01)s+=hs(V.t-a)*.01;
+  return s<.002?`At t = ${fmt(V.t)} s the flipped response does not touch the input, so <b>y(t) = 0</b>.`:`At t = ${fmt(V.t)} s the shaded overlap has area <b>${s.toFixed(3)}</b>, and that number is exactly <b>y(${fmt(V.t)})</b>. Slide t and watch the green dot trace the output.`},
+ ex:[{t:'No overlap yet',s:{t:-.5,w:1,h:0},d:'The flipped response has not reached the input, so the output is zero.'},
+  {t:'Peak output',s:{t:1,w:1,h:0},d:'For an exponential response the overlap is largest just as the input ends (t = width).'},
+  {t:'Rect with rect',s:{t:1,w:1,h:1},d:'Two equal rectangles convolve into a triangle that peaks at full overlap.'},
+  {t:'Wider input',s:{t:2,w:2.5,h:2},d:'A wider input smooths the output and delays its peak.'}],
+ q:['What does y(t) mean geometrically?','It is the area under the product x(τ)·h(t − τ), the shaded overlap at that moment.']},
+
+modulation:{name:'AM Modulation',goal:'Radio sends a message by varying the strength of a high-frequency carrier. See it in time and in frequency.',
+ ctl:[{id:'fm',l:'Message frequency',min:1,max:5,step:.5,u:' Hz'},{id:'fc',l:'Carrier frequency',min:10,max:40,step:1,u:' Hz'},{id:'m',l:'Modulation index m',min:0,max:2,step:.05}],v:{fm:2,fc:20,m:.6},
+ draw(V){const{fm,fc,m}=V,A=t=>1+m*Math.cos(TAU*fm*t),[y1,h1,y2,h2,w]=lay();
+  const P=panel(46,y1,w,h1,'AM signal over time (s)',0,1,-3,3);
+  curve(P,t=>A(t)*Math.cos(TAU*fc*t),0,1,'--c',1.4,null,2400);
+  curve(P,A,0,1,'--b',2.2,[6,4],600);curve(P,t=>-A(t),0,1,'--b',2.2,[6,4],600);
+  const Q=panel(46,y2,w,h2,'Spectrum (Hz)',0,50,0,1.2,['0','12.5','25','37.5','50']);
+  stem(Q,fc,1,'--c',3,true);stem(Q,fc-fm,m/2,'--a',3,true);stem(Q,fc+fm,m/2,'--a',3,true);
+  legend([['--c','AM wave and carrier'],['--b','envelope (the message)'],['--a','sidebands']])},
+ n(V){const{fm,m}=V,pc=100*2/(2+m*m);
+  return `Modulation index <b>m = ${fmt(m)}</b>. Bandwidth = 2·f<sub>m</sub> = <b>${2*V.fm} Hz</b>. The carrier uses <b>${pc.toFixed(0)}%</b> of the power and carries no message; the sidebands get ${(100-pc).toFixed(0)}%.`+(m>1?` <b style="color:var(--w)">Overmodulated: the envelope crosses zero and an envelope detector will distort the message.</b>`:'')},
+ ex:[{t:'Clean AM',s:{fm:2,fc:20,m:.6},d:'The dashed envelope follows the message with no distortion.'},
+  {t:'100% modulation',s:{fm:2,fc:20,m:1},d:'The envelope just touches zero, the most you can use without distortion.'},
+  {t:'Overmodulated',s:{fm:2,fc:20,m:1.5},d:'The envelope crosses zero and the phase flips, so the message is distorted.'},
+  {t:'Wider message',s:{fm:5,fc:20,m:.6},d:'Sidebands move away from the carrier, so the signal needs more bandwidth.'}],
+ q:['Why is standard AM considered power-inefficient?','For m ≤ 1 the carrier takes at least two thirds of the power and carries no information.']}
+};
+
+const ctlEls={};
+function sync(){const m=M[cur];m.ctl.forEach(d=>{const e=ctlEls[d.id],v=m.v[d.id];
+  if(d.opts)[...e.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i==v));
+  else{e.querySelector('input').value=v;e.querySelector('output').textContent=fmt(v)+(d.u||'')}})}
+function build(){const m=M[cur];$('#h2').textContent=m.name;$('#goal').textContent=m.goal;
+  const c=$('#ctl');c.innerHTML='';
+  m.ctl.forEach(d=>{const w=document.createElement('div');w.className='row';ctlEls[d.id]=w;
+    if(d.opts){w.innerHTML=`<div class="lab-t"><span>${d.l}</span></div><div class="seg"></div>`;
+      d.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.onclick=()=>{m.v[d.id]=i;sync();draw()};w.lastChild.appendChild(b)})}
+    else{w.innerHTML=`<div class="lab-t"><span>${d.l}</span><output></output></div><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" aria-label="${d.l}">`;
+      w.querySelector('input').oninput=e=>{m.v[d.id]=+e.target.value;sync();draw()}}
+    c.appendChild(w)});
+  const ex=$('#exps');ex.innerHTML='';$('#exp').textContent='Pick one to set the sliders and see what it shows.';
+  m.ex.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.t;b.onclick=()=>{Object.assign(m.v,x.s);sync();draw();$('#exp').textContent=x.d};ex.appendChild(b)});
+  $('#q').textContent=m.q[0];$('#ans').textContent=m.q[1];
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k==cur));sync()}
+function draw(){if(!W)return;ctx.clearRect(0,0,W,H);const m=M[cur];m.draw(m.v);$('#note').innerHTML=m.n(m.v)}
+function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+function go(k){cur=M[k]?k:'fourier';build();draw()}
+Object.keys(M).forEach(k=>{M[k].d=Object.assign({},M[k].v);const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.k=k;b.textContent=M[k].name;b.onclick=()=>{location.hash=k;go(k)};$('#tabs').appendChild(b)});
+$('#rst').onclick=()=>{const m=M[cur];Object.assign(m.v,m.d);sync();draw();$('#exp').textContent='Back to the starting values.'};
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new ResizeObserver(fit).observe(cv);
+go(location.hash.slice(1));fit();
+</script>
+</body>
+</html>
